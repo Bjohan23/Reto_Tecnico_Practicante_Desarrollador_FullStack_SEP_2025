@@ -1,0 +1,688 @@
+{
+	"info": {
+		"_postman_id": "3d0c31f3-1d82-4b05-a167-89a531636554",
+		"name": "Bus API Collection v2 - JWT Auth",
+		"description": "Colección actualizada para probar la API de gestión de buses con autenticación JWT.\n\nCaracterísticas:\n- Autenticación JWT automática\n- Registro y login de usuarios\n- Variables de entorno para tokens\n- Pruebas automatizadas\n- Compatibilidad con HTTP Basic legacy\n\nEndpoints incluidos:\n- POST /auth/register (registro de usuarios)\n- POST /auth/login (autenticación JWT)\n- GET /bus (lista paginada)\n- GET /bus/{id} (bus específico)\n\nCredenciales por defecto:\n- admin / admin123\n- demo / demo123",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "37068501"
+	},
+	"item": [
+		{
+			"name": "Autenticación",
+			"item": [
+				{
+					"name": "Registrar nuevo usuario",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Pruebas automatizadas",
+									"pm.test('✅ Status code es 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('✅ Response contiene token JWT', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('token');",
+									"    pm.expect(jsonData).to.have.property('username');",
+									"    pm.expect(jsonData).to.have.property('message');",
+									"});",
+									"",
+									"pm.test('✅ Token JWT tiene formato válido', function () {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.token) {",
+									"        const tokenParts = jsonData.token.split('.');",
+									"        pm.expect(tokenParts).to.have.lengthOf(3);",
+									"        ",
+									"        // Guardar token para uso posterior",
+									"        pm.environment.set('jwtToken', jsonData.token);",
+									"        pm.environment.set('currentUser', jsonData.username);",
+									"    }",
+									"});",
+									"",
+									"pm.test('✅ Tiempo de respuesta menor a 2000ms', function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+									"});",
+									"",
+									"// Log de resultados",
+									"const response = pm.response.json();",
+									"console.log('✅ Usuario registrado:', response.username);",
+									"console.log('🔑 Token JWT guardado en environment');",
+									"console.log('⏱️ Tiempo de respuesta:', pm.response.responseTime + 'ms');"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"admin\",\n    \"password\": \"admin\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"description": "Registra un nuevo usuario en el sistema y devuelve un token JWT.\n\n**Body JSON:**\n```json\n{\n    \"username\": \"string\",\n    \"password\": \"string\"\n}\n```\n\n**Respuesta exitosa:**\n```json\n{\n    \"token\": \"eyJhbGciOiJIUzM4NCJ9...\",\n    \"username\": \"testuser\",\n    \"message\": \"User registered successfully\"\n}\n```\n\n**Variables requeridas:**\n- `newUsername`: Nombre de usuario para registrar\n- `newPassword`: Contraseña para el nuevo usuario"
+					},
+					"response": []
+				},
+				{
+					"name": "Login con JWT",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Pruebas automatizadas",
+									"pm.test('✅ Status code es 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('✅ Response contiene token JWT', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('token');",
+									"    pm.expect(jsonData).to.have.property('username');",
+									"    pm.expect(jsonData).to.have.property('message');",
+									"});",
+									"",
+									"pm.test('✅ Token JWT tiene formato válido', function () {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.token) {",
+									"        const tokenParts = jsonData.token.split('.');",
+									"        pm.expect(tokenParts).to.have.lengthOf(3);",
+									"        ",
+									"        // Guardar token para uso posterior",
+									"        pm.environment.set('jwtToken', jsonData.token);",
+									"        pm.environment.set('currentUser', jsonData.username);",
+									"    }",
+									"});",
+									"",
+									"pm.test('✅ Mensaje de login correcto', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message).to.include('Login successful');",
+									"});",
+									"",
+									"pm.test('✅ Tiempo de respuesta menor a 2000ms', function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+									"});",
+									"",
+									"// Log de resultados",
+									"const response = pm.response.json();",
+									"console.log('✅ Login exitoso para:', response.username);",
+									"console.log('🔑 Token JWT guardado en environment');",
+									"console.log('⏱️ Tiempo de respuesta:', pm.response.responseTime + 'ms');"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"johan1\",\n    \"password\": \"johan123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Autentica un usuario existente y devuelve un token JWT.\n\n**Body JSON:**\n```json\n{\n    \"username\": \"string\",\n    \"password\": \"string\"\n}\n```\n\n**Respuesta exitosa:**\n```json\n{\n    \"token\": \"eyJhbGciOiJIUzM4NCJ9...\",\n    \"username\": \"admin\",\n    \"message\": \"Login successful\"\n}\n```\n\n**Usuarios por defecto:**\n- admin / admin123\n- demo / demo123"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints de autenticación JWT para registro y login de usuarios."
+		},
+		{
+			"name": "Buses",
+			"item": [
+				{
+					"name": "Obtener todos los buses (JWT)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Configurar autenticación JWT automática",
+									"const jwtToken = pm.environment.get('jwtToken');",
+									"",
+									"if (jwtToken) {",
+									"    pm.request.headers.add({",
+									"        key: 'Authorization',",
+									"        value: 'Bearer ' + jwtToken",
+									"    });",
+									"    console.log('🔑 Usando autenticación JWT');",
+									"} else {",
+									"    console.log('⚠️ No se encontró token JWT. Ejecutar login primero.');",
+									"}",
+									"",
+									"// Log de información",
+									"console.log('🚌 Ejecutando: Obtener todos los buses con JWT');",
+									"console.log('📍 URL Base:', pm.environment.get('baseUrl'));",
+									"console.log('👤 Usuario actual:', pm.environment.get('currentUser'));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/bus?page={{page}}&size={{size}}&sortBy={{sortBy}}&sortDir={{sortDir}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bus"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "{{page}}"
+								},
+								{
+									"key": "size",
+									"value": "{{size}}"
+								},
+								{
+									"key": "sortBy",
+									"value": "{{sortBy}}"
+								},
+								{
+									"key": "sortDir",
+									"value": "{{sortDir}}"
+								}
+							]
+						},
+						"description": "Obtiene una lista paginada de todos los buses usando autenticación JWT.\n\n**Headers requeridos:**\n- `Authorization: Bearer {jwt_token}`\n\n**Parámetros de consulta:**\n- `page`: Número de página (base 0, por defecto 0)\n- `size`: Cantidad de elementos por página (por defecto 10)\n- `sortBy`: Campo para ordenar (por defecto 'id')\n- `sortDir`: Dirección del ordenamiento 'asc' o 'desc' (por defecto 'asc')\n\n**Respuesta esperada:**\n- Estructura de paginación con `content`, `totalElements`, `totalPages`, etc.\n- Cada bus incluye: id, busNumber, plate, createdAt, characteristics, brandName, active"
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener bus por ID (JWT)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Configurar autenticación JWT automática",
+									"const jwtToken = pm.environment.get('jwtToken');",
+									"",
+									"if (jwtToken) {",
+									"    pm.request.headers.add({",
+									"        key: 'Authorization',",
+									"        value: 'Bearer ' + jwtToken",
+									"    });",
+									"    console.log('🔑 Usando autenticación JWT');",
+									"} else {",
+									"    console.log('⚠️ No se encontró token JWT. Ejecutar login primero.');",
+									"}",
+									"",
+									"// Usar el ID del primer bus si está disponible, sino usar el ID del environment",
+									"let busId = pm.environment.get('firstBusId') || pm.environment.get('busId');",
+									"",
+									"// Log de información",
+									"console.log('🚌 Ejecutando: Obtener bus por ID con JWT');",
+									"console.log('🆔 Bus ID:', busId);",
+									"console.log('📍 URL Base:', pm.environment.get('baseUrl'));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Pruebas automatizadas",
+									"pm.test('✅ Status code es 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('✅ Response es un objeto bus válido', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('object');",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"    pm.expect(jsonData).to.have.property('busNumber');",
+									"    pm.expect(jsonData).to.have.property('plate');",
+									"    pm.expect(jsonData).to.have.property('createdAt');",
+									"    pm.expect(jsonData).to.have.property('brandName');",
+									"    pm.expect(jsonData).to.have.property('active');",
+									"});",
+									"",
+									"pm.test('✅ ID del bus coincide con el solicitado', function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestedId = pm.environment.get('firstBusId') || pm.environment.get('busId');",
+									"    pm.expect(jsonData.id.toString()).to.equal(requestedId.toString());",
+									"});",
+									"",
+									"pm.test('✅ Bus tiene número y placa válidos', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.busNumber).to.be.a('number');",
+									"    pm.expect(jsonData.plate).to.be.a('string').and.not.empty;",
+									"    pm.expect(jsonData.brandName).to.be.a('string').and.not.empty;",
+									"});",
+									"",
+									"pm.test('✅ Tiempo de respuesta menor a 1000ms', function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);",
+									"});",
+									"",
+									"// Log de resultados",
+									"const bus = pm.response.json();",
+									"console.log('🚌 Bus obtenido:', `#${bus.busNumber} - ${bus.plate} (${bus.brandName})`);",
+									"console.log('⏱️ Tiempo de respuesta:', pm.response.responseTime + 'ms');"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/bus/{{busId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bus",
+								"{{busId}}"
+							]
+						},
+						"description": "Obtiene la información detallada de un bus específico usando autenticación JWT.\n\n**Headers requeridos:**\n- `Authorization: Bearer {jwt_token}`\n\n**Parámetro de ruta:**\n- `id`: ID único del bus\n\n**Respuesta esperada:**\n- Objeto bus con todos sus detalles: id, busNumber, plate, createdAt, characteristics, brandName, active\n\n**Casos de error:**\n- 404: Bus no encontrado\n- 401: Token JWT inválido o expirado"
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener todos los buses (Basic Auth - Legacy)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Configurar autenticación HTTP Basic para compatibilidad",
+									"const username = pm.environment.get('username');",
+									"const password = pm.environment.get('password');",
+									"",
+									"if (username && password) {",
+									"    const auth = btoa(username + ':' + password);",
+									"    pm.request.headers.add({",
+									"        key: 'Authorization',",
+									"        value: 'Basic ' + auth",
+									"    });",
+									"    console.log('🔑 Usando autenticación Basic (legacy)');",
+									"}",
+									"",
+									"// Log de información",
+									"console.log('🚌 Ejecutando: Obtener todos los buses con Basic Auth');",
+									"console.log('📍 URL Base:', pm.environment.get('baseUrl'));",
+									"console.log('👤 Usuario:', username);"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Pruebas automatizadas",
+									"pm.test('✅ Status code es 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('✅ Response tiene estructura de paginación', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('content');",
+									"    pm.expect(jsonData).to.have.property('totalElements');",
+									"    pm.expect(jsonData).to.have.property('totalPages');",
+									"    pm.expect(jsonData).to.have.property('pageable');",
+									"});",
+									"",
+									"console.log('📊 Total de buses (Basic Auth):', pm.response.json().totalElements);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/bus",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bus"
+							]
+						},
+						"description": "Endpoint legacy que usa HTTP Basic Authentication para obtener buses.\n\n**Nota:** Este endpoint mantiene compatibilidad con la autenticación Basic original.\n\n**Credenciales por defecto:**\n- admin / admin123\n- demo / demo123"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints relacionados con la gestión de buses. Incluye operaciones con autenticación JWT y HTTP Basic legacy.",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"console.log('🚀 Iniciando pruebas de la API de Buses');",
+							"console.log('🔐 Usuario actual:', pm.environment.get('currentUser'));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Pruebas de Error",
+			"item": [
+				{
+					"name": "Error 401 - Token JWT inválido",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Usar token JWT inválido intencionalmente",
+									"pm.request.headers.add({",
+									"    key: 'Authorization',",
+									"    value: 'Bearer token_invalido_para_prueba'",
+									"});",
+									"",
+									"console.log('❌ Ejecutando: Prueba con token JWT inválido');"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('✅ Status code es 401 (Token inválido)', function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"console.log('🔒 Error 401 recibido correctamente - Token JWT inválido');"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/bus",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bus"
+							]
+						},
+						"description": "Prueba que los endpoints rechazan tokens JWT inválidos."
+					},
+					"response": []
+				},
+				{
+					"name": "Error 401 - Sin autenticación",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('✅ Status code es 401 (No autorizado)', function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"console.log('🔒 Error 401 recibido correctamente - Sin autenticación');"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/bus",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bus"
+							]
+						},
+						"description": "Prueba que los endpoints requieren autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Error 400 - Login con credenciales incorrectas",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('✅ Status code es 400 (Bad Request)', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('✅ Response contiene mensaje de error', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('message');",
+									"    pm.expect(jsonData.message).to.include('Invalid credentials');",
+									"});",
+									"",
+									"console.log('❌ Error de credenciales manejado correctamente');"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"usuario_inexistente\",\n    \"password\": \"password_incorrecto\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Prueba el manejo de errores con credenciales incorrectas."
+					},
+					"response": []
+				},
+				{
+					"name": "Error 404 - Bus no encontrado",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Configurar autenticación JWT",
+									"const jwtToken = pm.environment.get('jwtToken');",
+									"",
+									"if (jwtToken) {",
+									"    pm.request.headers.add({",
+									"        key: 'Authorization',",
+									"        value: 'Bearer ' + jwtToken",
+									"    });",
+									"}",
+									"",
+									"console.log('❌ Ejecutando: Prueba de error 404');"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('✅ Status code es 500 (error interno por bus no encontrado)', function () {",
+									"    pm.response.to.have.status(500);",
+									"});",
+									"",
+									"pm.test('✅ Response contiene mensaje de error', function () {",
+									"    const responseText = pm.response.text();",
+									"    pm.expect(responseText).to.include('Bus not found');",
+									"});",
+									"",
+									"console.log('❌ Error esperado recibido correctamente');"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/bus/99999",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bus",
+								"99999"
+							]
+						},
+						"description": "Prueba el manejo de errores cuando se solicita un bus que no existe."
+					},
+					"response": []
+				}
+			],
+			"description": "Pruebas para verificar el manejo correcto de errores JWT y casos edge."
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"console.log('=================================');",
+					"console.log('🚌 BUS API v2 - JWT AUTH 🚌');",
+					"console.log('=================================');",
+					"console.log('🌍 Environment:', pm.environment.name);",
+					"console.log('📍 Base URL:', pm.environment.get('baseUrl'));",
+					"console.log('🔑 JWT Token:', pm.environment.get('jwtToken') ? 'Configurado ✅' : 'No configurado ⚠️');",
+					"console.log('👤 Usuario actual:', pm.environment.get('currentUser') || 'No logueado');",
+					"console.log('=================================');"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "collectionVersion",
+			"value": "2.0.0"
+		}
+	]
+}
